@@ -86,13 +86,3 @@ The **Snapshot Strategy** fixes this by pinning the results to a specific point 
 > [!NOTE]
 > This snapshot approach provides stable pagination for inserts. However, a true historical snapshot (handling updates to existing records perfectly) would require full MVCC, document versioning, or database-level snapshot reads, which are outside the scope of this implementation.
 
-## Interview Q&A
-
-**Q: Why use `_id` in the cursor along with `updatedAt`?**  
-A: `updatedAt` is not guaranteed to be unique. If multiple products have the exact same timestamp, the sort order between them might be inconsistent or items could be skipped. Adding `_id` (which is unique) ensures a deterministic sort order.
-
-**Q: How does the `$or` operator in the query work for pagination?**  
-A: It implements the logic: "Show me items with an older timestamp, OR items with the same timestamp but a smaller ID." This ensures we pick up exactly where we left off.
-
-**Q: What happens if the `snapshot` is not provided?**  
-A: The server generates one on the first request and returns it. The client should then include this snapshot in subsequent requests to maintain consistency.
